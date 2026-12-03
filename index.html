@@ -1,0 +1,737 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>FERSAN Uygunluk Analizi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* Düzen: kaydırmasız tek ekran. Bant (kimlik, ilerleme, yöntem) | kısa madde listesi | değerlendirme alanı (Kısaca, kanıt kutuları, puan) | özet ve katsayılar.
+   Boyutlar ekran yüksekliğine göre ölçeklenir; ayrıntılar sayfayı uzatmadan üstte açılan pencerede görünür. */
+:root {
+  --bg: #f4f5f8;
+  --surface: #ffffff;
+  --ink: #171b24;
+  --muted: #646b7a;
+  --line: #e1e4ea;
+  --soft: #edf0f5;
+  --navy: #1c2946;
+  --on-navy: #ffffff;
+  --on-navy-muted: #b6c0d6;
+  --tape: #f2b705;
+  --on-tape: #171b24;
+  --res-bg: #e9eff9;
+  --accent-ink: #1c2946;
+  --display: "Montserrat", "Segoe UI", Arial, sans-serif;
+  --body: "Source Sans 3", "Segoe UI", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1116; --surface: #161a22; --ink: #e8eaef; --muted: #a0a7b5; --line: #272c37; --soft: #1c212c;
+    --navy: #0c1427; --on-navy: #eef1f7; --on-navy-muted: #98a4c0; --tape: #f2b705; --on-tape: #171b24; --res-bg: #1a2238; --accent-ink: #c9d5f5; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1116; --surface: #161a22; --ink: #e8eaef; --muted: #a0a7b5; --line: #272c37; --soft: #1c212c;
+  --navy: #0c1427; --on-navy: #eef1f7; --on-navy-muted: #98a4c0; --tape: #f2b705; --on-tape: #171b24; --res-bg: #1a2238; --accent-ink: #c9d5f5; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.45; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; font-variant-numeric: tabular-nums; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--tape); outline-offset: 2px; }
+
+.band { background: var(--navy); color: var(--on-navy); }
+.band-in { max-width: 1440px; margin: 0 auto; display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.2fr) auto; gap: 24px; align-items: center; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 12px; }
+.photo { width: 46px; height: 46px; object-fit: cover; display: block; border: 2px solid rgba(255,255,255,.85); }
+.who h1 { font-family: var(--display); font-size: 18px; font-weight: 700; margin: 0; line-height: 1.2; }
+.who p { margin: 2px 0 0; font-size: 14px; color: var(--on-navy-muted); }
+.prog-label { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--on-navy-muted); margin-bottom: 6px; }
+.prog-label b { color: var(--on-navy); font-weight: 600; }
+.segs { display: grid; grid-template-columns: repeat(17, minmax(0, 1fr)) minmax(0, 2fr); gap: 3px; }
+.seg { height: 8px; border: 0; padding: 0; cursor: pointer; background: rgba(255,255,255,.18); }
+.seg.done { background: var(--on-navy); }
+.seg.cur { background: var(--tape); }
+.live { text-align: right; min-width: 96px; }
+.live .pct { font-family: var(--display); font-size: 24px; font-weight: 700; line-height: 1; }
+.live small { display: block; font-size: 12px; color: var(--on-navy-muted); margin-top: 3px; }
+
+
+.app { display: grid; grid-template-columns: 270px minmax(0, 1fr) 250px; min-height: 0; max-width: 1440px; width: 100%; margin: 0 auto; }
+.col { min-height: 0; overflow: auto; scrollbar-width: thin; }
+.col-list { background: var(--surface); border-right: 1px solid var(--line); padding: clamp(6px, 1.2vh, 14px) 8px clamp(6px, 1.2vh, 14px) max(10px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; }
+.col-main { padding: clamp(10px, 2.2vh, 24px) clamp(16px, 2.4vw, 32px); }
+.col-side { background: var(--surface); border-left: 1px solid var(--line); padding: clamp(10px, 2vh, 20px) max(16px, env(safe-area-inset-right, 0px)) 12px 16px; display: flex; flex-direction: column; }
+
+.g-head { font-size: 12.5px; font-weight: 700; color: var(--muted); margin: clamp(4px, .9vh, 10px) 6px 1px; }
+.g-head:first-child { margin-top: 0; }
+.crit { display: grid; grid-template-columns: 20px minmax(0, 1fr) 18px; gap: 8px; align-items: center; width: 100%; text-align: left; background: none; border: 0; border-left: 3px solid transparent; padding: clamp(1px, .38vh, 5px) 6px; cursor: pointer; font-size: 13.5px; line-height: 1.25; }
+.crit .lbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.crit .n { font-size: 12px; font-weight: 700; color: var(--muted); text-align: right; }
+.crit:hover { background: var(--soft); }
+.crit[aria-current="true"], .crit[aria-current="true"]:hover { background: var(--navy); color: var(--on-navy); border-left-color: var(--tape); font-weight: 700; }
+.crit[aria-current="true"] .n { color: var(--tape); }
+.crit[aria-current="true"] .dot { border-color: rgba(255, 255, 255, .45); color: var(--on-navy); }
+.dot { width: 18px; height: 18px; display: grid; place-items: center; font-size: 11.5px; font-weight: 700; border: 1px solid var(--line); color: var(--muted); }
+.crit.done .dot { background: var(--navy); border-color: var(--navy); color: var(--on-navy); }
+.crit.done[aria-current="true"] .dot { background: var(--tape); border-color: var(--tape); color: var(--on-tape); }
+.fin-link { margin-top: auto; display: block; width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid var(--line); border-left: 3px solid transparent; padding: 7px 6px 5px 34px; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+.fin-link:hover { background: var(--soft); }
+.fin-link[aria-current="true"] { background: var(--navy); color: var(--on-navy); border-left-color: var(--tape); }
+
+.inner { max-width: 900px; height: 100%; display: flex; flex-direction: column; }
+.crumb { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--muted); }
+.chip { background: var(--soft); color: var(--ink); padding: 1px 8px; font-weight: 600; font-size: 12.5px; }
+.title { font-family: var(--display); font-size: clamp(17px, 2.5vh, 22px); font-weight: 700; line-height: 1.28; margin: clamp(4px, .8vh, 8px) 0 clamp(8px, 1.5vh, 14px); text-wrap: balance; }
+.title { display: flex; gap: 10px; align-items: flex-start; margin-top: 0; }
+.t-no { flex: none; width: 26px; height: 26px; display: inline-grid; place-items: center; background: var(--navy); color: var(--tape); font-size: 13.5px; font-weight: 700; margin-top: 1px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.lead { background: var(--tape); color: var(--on-tape); padding: clamp(10px, 1.7vh, 16px) 18px; }
+.lead span { display: block; font-size: 15px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--navy); margin-bottom: 4px; }
+.lead p { margin: 0; font-size: clamp(15px, 2.15vh, 17.5px); line-height: 1.42; }
+.note { margin: clamp(6px, 1vh, 10px) 0 0; font-size: 14px; color: var(--muted); }
+.note b { color: var(--ink); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); column-gap: clamp(8px, 1.3vh, 12px); row-gap: clamp(8px, 1.3vh, 12px); margin-top: clamp(10px, 1.6vh, 16px); }
+.ctx { margin: clamp(6px, 1vh, 10px) 0 0; font-size: 13.5px; color: var(--muted); line-height: 1.4; }
+.ctx b { color: var(--ink); }
+.evh { display: grid; grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1.15fr); padding: 0 16px; margin-top: clamp(10px, 1.6vh, 16px); font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.rows { display: grid; gap: clamp(6px, 1vh, 10px); margin-top: 5px; }
+.row-e { display: grid; grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1.15fr); align-items: center; background: var(--surface); border: 1px solid var(--line); padding: clamp(8px, 1.4vh, 13px) 16px; }
+.row-e .do { font-size: clamp(14px, 1.95vh, 15.5px); line-height: 1.38; min-width: 0; }
+.row-e .src { display: block; font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+.row-e .src a { color: inherit; text-underline-offset: 2px; }
+.row-e .ar { display: grid; place-items: center; }
+.row-e .ar span { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--tape); color: var(--on-tape); font-size: 14px; font-weight: 700; }
+.row-e .res { font-size: clamp(14.5px, 2.05vh, 16px); font-weight: 600; line-height: 1.38; color: var(--accent-ink); min-width: 0; }
+.row-e .res b { font-family: var(--display); font-weight: 800; }
+.row-e .calc { display: block; margin-top: 4px; font-family: var(--body); font-size: 12.5px; font-weight: 400; color: var(--muted); line-height: 1.35; }
+.row-e .res em { font-style: normal; font-weight: 400; color: var(--muted); }
+.row-e.fact { grid-template-columns: minmax(0, 1fr); }
+.row-e .lab { font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin-right: 8px; }
+@media (max-width: 700px) {
+  .evh { display: none; }
+  .row-e { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .row-e .ar { justify-items: start; }
+  .row-e .ar span { transform: rotate(90deg); }
+}
+
+.tl { background: var(--surface); border: 1px solid var(--line); padding: clamp(10px, 1.6vh, 14px) 16px; margin-top: clamp(10px, 1.6vh, 16px); }
+.tl-top { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 13.5px; color: var(--muted); margin-bottom: 8px; }
+.tl-top b { color: var(--ink); font-weight: 600; }
+.tl-grid { display: grid; grid-template-columns: 140px minmax(0, 1fr) minmax(0, .95fr); gap: clamp(5px, .9vh, 8px) 14px; align-items: center; }
+.tl-l { font-size: 13.5px; font-weight: 600; line-height: 1.2; }
+.tl-tr { position: relative; height: 10px; background: var(--soft); }
+.tl-bar { position: absolute; top: 0; bottom: 0; background: var(--navy); }
+.tl-pk { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--tape); }
+.tl-o { font-size: 13.5px; color: var(--muted); line-height: 1.25; }
+.tl-ax { position: relative; height: 14px; font-size: 11.5px; color: var(--muted); }
+.tl-ax span { position: absolute; padding-left: 3px; border-left: 1px solid var(--line); }
+
+.scorebox { margin-top: auto; padding-top: clamp(10px, 1.8vh, 16px); }
+.sb-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; font-size: 14px; }
+.sb-head b { font-size: 14.5px; }
+.sb-head span { color: var(--muted); font-size: 13px; }
+.seg4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 6px; border: 1.5px solid var(--ink); background: var(--surface); }
+.seg4 button { position: relative; border: 0; border-right: 1.5px solid var(--ink); background: none; padding: clamp(6px, 1.2vh, 11px) 6px; cursor: pointer; text-align: center; }
+.seg4 button:last-child { border-right: 0; }
+.seg4 button:hover { background: var(--soft); }
+.seg4 b { font-family: var(--display); font-size: clamp(16px, 2.3vh, 20px); line-height: 1; margin-right: 6px; }
+.seg4 span { font-size: 14px; color: var(--muted); }
+.seg4 [aria-pressed="true"] { background: var(--navy); color: var(--on-navy); }
+.seg4 [aria-pressed="true"] span { color: var(--on-navy-muted); }
+.seg4 .sig::after { content: "YZ"; position: absolute; top: 3px; right: 3px; font-size: 9.5px; font-weight: 700; letter-spacing: .04em; background: var(--tape); color: var(--on-tape); padding: 0 4px; line-height: 1.5; }
+.sigline { margin: 6px 0 0; font-size: 13.5px; color: var(--muted); line-height: 1.38; }
+.sigline b { color: var(--ink); font-weight: 600; }
+.navrow { display: flex; justify-content: space-between; gap: 8px; margin-top: clamp(6px, 1.2vh, 12px); }
+.btn { border: 1.5px solid var(--line); background: var(--surface); padding: 6px 12px; cursor: pointer; font-weight: 600; font-size: 14px; }
+.btn:hover { border-color: var(--ink); }
+.btn.pri { background: var(--navy); border-color: var(--navy); color: var(--on-navy); }
+.btn:disabled { opacity: .4; cursor: default; }
+
+.side-h { font-size: 13px; font-weight: 700; color: var(--muted); margin: 0 0 8px; }
+.gbar { display: grid; gap: clamp(8px, 1.4vh, 12px); }
+.gb { font-size: 14px; }
+.gb > div:first-child { display: flex; justify-content: space-between; gap: 8px; }
+.gb > div:first-child span { color: var(--muted); }
+.gb-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; margin-top: 4px; }
+.gb-tr { height: 6px; background: var(--soft); position: relative; }
+.gb-fill { position: absolute; inset: 0 auto 0 0; background: var(--navy); }
+.gb-w { display: flex; align-items: center; gap: 4px; font-size: 12.5px; color: var(--muted); }
+select, textarea { font: inherit; font-size: 14px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); padding: 3px 5px; }
+.w-note, .keys { font-size: 12.5px; color: var(--muted); margin: 10px 0 0; }
+.side-foot { margin-top: auto; padding-top: 12px; display: grid; gap: 8px; }
+
+.fin { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(14px, 2vw, 28px); margin-top: 4px; min-height: 0; }
+.fin h3 { font-size: 14.5px; margin: 0 0 6px; }
+.fin-sec + .fin-sec { margin-top: clamp(10px, 1.8vh, 18px); }
+.memo { background: var(--surface); border: 1px solid var(--line); padding: 10px 14px; font-size: 14px; line-height: 1.45; }
+.memo p { margin: 0 0 5px; }
+.memo p:last-child { margin-bottom: 0; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+.status { font-size: 13px; color: var(--muted); }
+textarea { width: 100%; height: clamp(46px, 8vh, 80px); resize: none; padding: 6px 8px; }
+.plain p { margin: 0 0 6px; font-size: 14px; }
+.links { display: grid; gap: 4px; font-size: 14px; }
+.links div { display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 8px; }
+.links span:first-child { color: var(--muted); }
+.links a { color: inherit; word-break: break-word; }
+.ph { color: var(--muted); }
+
+
+.foot { background: var(--surface); border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+.foot-in { max-width: 1440px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+@media (max-width: 1180px) {
+  .app { grid-template-columns: 230px minmax(0, 1fr) 220px; }
+  .fin { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 900px) {
+  html, body { height: auto; }
+  body { display: block; }
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .col { overflow: visible; }
+  .col-list { border-right: 0; border-bottom: 1px solid var(--line); }
+  .col-main { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .col-side { border-left: 0; border-top: 1px solid var(--line); padding-left: max(16px, env(safe-area-inset-left, 0px)); }
+  .tiles { grid-template-columns: minmax(0, 1fr); }
+  .tl-grid { grid-template-columns: 110px minmax(0, 1fr); }
+  .tl-o { grid-column: 2; margin-top: -4px; }
+  .foot-in { white-space: normal; }
+}
+@media (max-width: 520px) {
+  .seg4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .seg4 button:nth-child(2) { border-right: 0; }
+  .seg4 button:nth-child(-n+2) { border-bottom: 1.5px solid var(--ink); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .seg, .crit, .seg4 button, .btn, .gb-fill { transition: background-color .15s ease, border-color .15s ease, width .25s ease; }
+  .col-main.swap.plain .inner { animation: swap .2s ease; }
+  .stp { animation: rise .26s ease both; animation-delay: var(--d, 0s); }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes swap { from { opacity: .4; } to { opacity: 1; } }
+}
+
+
+.oz-link { display: block; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); border-left: 3px solid transparent; padding: 5px 6px 7px 34px; margin-bottom: 4px; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+.oz-link:hover { background: var(--soft); }
+.oz-link[aria-current="true"] { background: var(--navy); color: var(--on-navy); border-left-color: var(--tape); }
+.oz-sub { margin: 0 0 clamp(10px, 1.8vh, 16px); font-size: clamp(15px, 2.1vh, 17px); line-height: 1.42; max-width: 70ch; }
+.oz-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: clamp(10px, 1.6vw, 20px); }
+.oz-col h3 { font-size: 12px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
+.oz-card { display: block; width: 100%; text-align: left; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent-ink); padding: clamp(7px, 1.2vh, 12px) 14px; margin-bottom: clamp(6px, 1vh, 10px); cursor: pointer; }
+.oz-card:hover { border-color: var(--ink); border-left-color: var(--accent-ink); }
+.oz-card b { display: block; font-family: var(--display); font-size: clamp(14.5px, 2vh, 15.5px); line-height: 1.25; }
+.oz-card span { display: block; font-size: clamp(14px, 1.95vh, 15px); line-height: 1.38; margin-top: 3px; }
+.oz-card em { display: block; font-style: normal; font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+.oz-col.gap .oz-card { border-left-color: var(--tape); background: var(--soft); }
+.oz-col.gap .oz-card:hover { border-left-color: var(--tape); }
+.oz-map { margin-top: clamp(8px, 1.4vh, 14px); background: var(--surface); border: 1px solid var(--line); padding: clamp(8px, 1.3vh, 12px) 14px; }
+.oz-map-g { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 20px; }
+.oz-map h4 { font-size: 12.5px; font-weight: 700; color: var(--muted); margin: 0 0 3px; }
+.oz-row { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto 12px; gap: 6px; align-items: center; width: 100%; background: none; border: 0; padding: clamp(1px, .3vh, 3px) 0; text-align: left; cursor: pointer; font-size: 13px; line-height: 1.25; }
+.oz-row .n { font-size: 11.5px; font-weight: 700; color: var(--muted); text-align: right; }
+.oz-row .l { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.oz-row:hover .l { text-decoration: underline; }
+.oz-row .v { font-size: 12px; font-weight: 700; color: var(--muted); }
+.pips { display: flex; gap: 2px; }
+.pips i { width: 11px; height: 6px; background: var(--soft); border: 1px solid var(--line); }
+.pips i.on { background: var(--accent-ink); border-color: var(--accent-ink); }
+.oz-cap { font-size: 12.5px; color: var(--muted); margin: 6px 0 0; }
+.oz-cta { margin-top: auto; padding-top: clamp(10px, 1.8vh, 16px); display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; font-size: 13.5px; color: var(--muted); }
+@media (max-width: 900px) { .oz-grid, .oz-map-g { grid-template-columns: minmax(0, 1fr); } }
+
+.app.wel { grid-template-columns: minmax(0, 1fr); }
+.app.wel .col-list, .app.wel .col-side { display: none; }
+.inner.wl { max-width: 1180px; margin: 0 auto; flex-direction: row; align-items: center; gap: clamp(20px, 3.2vw, 48px); }
+.wl-main { flex: 1.15 1 0; min-width: 0; }
+.wl-side { flex: 1 1 0; min-width: 0; }
+.wl-top { display: flex; gap: clamp(14px, 2vw, 24px); align-items: center; margin-bottom: clamp(14px, 2.6vh, 24px); }
+.wl-photo { flex: none; width: clamp(92px, 16vh, 136px); height: clamp(92px, 16vh, 136px); object-fit: cover; border: 3px solid var(--tape); }
+.wl-hi { margin: 0 0 2px; font-size: 15px; color: var(--muted); }
+.wl-h { font-family: var(--display); font-size: clamp(26px, 4.6vh, 38px); font-weight: 700; line-height: 1.1; margin: 0; }
+.wl-role { margin: 8px 0 0; font-size: 15px; color: var(--muted); }
+.wl-p { font-size: clamp(16px, 2.35vh, 18.5px); line-height: 1.5; margin: 0 0 clamp(10px, 1.8vh, 16px); max-width: 62ch; }
+.wl-p.why { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--tape); padding: clamp(10px, 1.6vh, 14px) 16px; font-size: clamp(15px, 2.1vh, 16.5px); }
+.wl-ctx { margin: 0 0 clamp(10px, 1.8vh, 16px); font-size: 13.5px; line-height: 1.4; color: var(--muted); max-width: 70ch; }
+.wl-ctx b { color: var(--ink); }
+.wl-cta { margin-top: clamp(12px, 2.2vh, 20px); display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; font-size: 14px; color: var(--muted); }
+.wl-cta .btn { font-size: 16px; padding: 10px 18px; }
+.wl-side h3 { font-size: 12px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
+.wl-side .oz-map { margin-top: 0; }
+.wl-side .oz-map-g { grid-template-columns: minmax(0, 1fr); gap: clamp(6px, 1.2vh, 12px); }
+.row-e details.calc summary { cursor: pointer; width: fit-content; text-decoration: underline; text-underline-offset: 2px; }
+.row-e details.calc[open] summary { margin-bottom: 2px; }
+@media (max-width: 900px) { .inner.wl { flex-direction: column; align-items: stretch; } }
+</style>
+
+<header class="band">
+  <div class="band-in">
+    <img class="photo" alt="Berk Yardımoğlu" src="data:image/jpeg;base64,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">
+    <div class="who"><h1>Berk Yardımoğlu</h1><p>İş Geliştirme Yöneticisi / Yönetmeni · FERSAN</p></div>
+    <div class="prog">
+      <div class="prog-label"><span id="pl-left"></span><b id="pl-right"></b></div>
+      <div class="segs" id="segs"></div>
+    </div>
+    <div class="live"><div class="pct" id="pct">–</div><small id="cover"></small></div>
+  </div>
+</header>
+
+<main class="app" id="app">
+  <nav class="col col-list" id="list" aria-label="İlandaki maddeler"></nav>
+  <section class="col col-main" id="main" aria-live="polite"></section>
+  <aside class="col col-side" aria-label="Özet ve katsayılar">
+    <p class="side-h">Puanlarınız ve katsayılar</p>
+    <div class="gbar" id="gbar"></div>
+    <p class="w-note">Katsayıyı değiştirince üstteki oran hemen yeniden hesaplanır.</p>
+    <div class="side-foot">
+      <p class="keys">Klavye: 0–3 puan, ← → madde</p>
+      <button class="btn" id="to-fin" type="button">Değerlendirme notunu gör →</button>
+    </div>
+  </aside>
+</main>
+
+<footer class="foot"><div class="foot-in">YZ sinyalleri: Claude (Anthropic), 25.11.2026 (son güncelleme 03.12.2026), yalnız bu sayfadaki kanıtlara göre; aday tarafından değiştirilmedi ve toplama katılmaz · Puanlarınız yalnızca bu tarayıcıda saklanır.</div></footer>
+
+<script>
+(function () {
+  var IC = {
+    fab: '<path d="M3 20h18M4 20v-9l5 3v-3l5 3V6h5v14"/>',
+    doc: '<path d="M7 3h7l4 4v14H7zM14 3v4h4M9.5 12h5M9.5 16h5"/>',
+    app: '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
+    chart: '<path d="M3 20h18M5 20v-8M10 20V5M15 20v-6M20 20v-11"/>',
+    web: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3 3 14 0 17M12 3.5c-3 3-3 14 0 17"/>',
+    book: '<path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/>',
+    car: '<path d="M4 16h16M6 16l2-5h8l2 5M5 16v3M19 16v3"/><circle cx="8.5" cy="16" r="1"/><circle cx="15.5" cy="16" r="1"/>',
+    bld: '<path d="M4 21V5h9v16M13 9h7v12M3 21h18M7 9h3M7 13h3M7 17h3"/>',
+    cart: '<path d="M3 4h2l2 11h11l2-7H6"/><circle cx="9" cy="19" r="1"/><circle cx="17" cy="19" r="1"/>',
+    cap: '<path d="M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5"/>',
+    chat: '<path d="M4 5h16v10H10l-6 4z"/>',
+    pc: '<rect x="3" y="4" width="18" height="12" rx="1"/><path d="M8 20h8M12 16v4"/>'
+  };
+  function icon(k) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[k] + '</svg>'; }
+
+  var P = {
+    sol: { t: 'Solidynamics · ERP ve süreç projesi', org: 'TOKİ deprem konutlarına pano üreten 22 çalışanlı firma · dış danışman, tam mesai sahada · Odoo · yapay zekâ destekli geliştirme', when: '06/2025 – 09/2026', ic: 'fab', kanit: 'CV · referans: genel müdür (talep üzerine)' },
+    kosgeb: { t: 'KOSGEB İş Geliştirme fizibilitesi', org: 'DeutschGate · kendi girişimim · yapay zekâ araçlarıyla hazırlandı, kararlar bende', when: '10/2026 – 11/2026', ic: 'doc', kanit: 'Fizibilite dokümanı görüşmede gösterilebilir' },
+    dg: { t: 'DeutschGate', org: 'Goethe sınavına hazırlık uygulaması · sınav hazırlığında görülen eksik için geliştirildi; fizibilitesi hazırlanıp KOSGEB kuruluna sunuldu · yapay zekâ destekli geliştirme', when: '03/2026 – halen', ic: 'app', kanit: '<a href="https://www.deutschgate.com" target="_blank" rel="noopener">deutschgate.com</a>' },
+    nexa: { t: 'Nexa', org: 'Yapay zekâ destekli geliştirdiğim fiyat ve pazar analitiği uygulaması', when: '09/2025 – halen', ic: 'chart', kanit: 'CV, Geliştirdiğim Dijital Çözümler' },
+    fon: { t: 'Fon Krizi', org: 'Gönüllü proje · yapay zekâ destekli geliştirme', when: '09/2026', ic: 'web', kanit: '<a href="https://www.fonkrizi.com.tr" target="_blank" rel="noopener">fonkrizi.com.tr</a>' },
+    kk: { t: 'Kurum Kitabı', org: 'KOBİ’ler için şirket yönetmeliği uygulaması · yapay zekâ destekli geliştirme', when: '2026', ic: 'book', kanit: '<a href="https://byardimoglu.github.io/kurum-kitabi/" target="_blank" rel="noopener">byardimoglu.github.io/kurum-kitabi</a>' },
+    ted: { t: 'Filo ve araç tedariki', org: 'Serbest çalışma · kurumsal ve bireysel', when: '01/2024 – halen', ic: 'car', kanit: 'CV, İş Geçmişi' },
+    ren: { t: 'Renault MAİS · Bölge Satış Uzmanı', org: 'Öncesinde Satış Sorumlusu (09/2015 – 04/2017)', when: '04/2017 – 12/2023', ic: 'bld', kanit: 'CV, İş Geçmişi' },
+    bay: { t: 'Bayyurt Madencilik · Satın Alma Uzmanı', org: 'Eczacıbaşı VitrA yetkili bayisi', when: '05/2013 – 08/2015', ic: 'cart', kanit: 'CV, İş Geçmişi' },
+    egt: { t: 'Eğitim', org: '', when: '', ic: 'cap', kanit: 'CV, Eğitim' },
+    dil: { t: 'Diller', org: '', when: '', ic: 'chat', kanit: 'CV, Diller' },
+    yaz: { t: 'Yazılım', org: '', when: '', ic: 'pc', kanit: 'CV, Beceriler' }
+  };
+
+  var G = [
+    { id: 'z', ad: 'Zorunlu şartlar', kaynak: 'İlandaki “Neden Sen?” bölümü' },
+    { id: 'o', ad: 'Öne çıkaran özellikler', kaynak: 'İlandaki “Hangi Özelliklerin Seni Öne Çıkarır?” bölümü' },
+    { id: 's', ad: 'Sorumluluklar', kaynak: 'İlandaki “Bu Rolde Hangi Sorumlulukları Üstlenmeni Bekliyoruz?” bölümü' }
+  ];
+
+  var K = [
+    { id: 'z1', g: 'z', t: 'Üniversitelerin Endüstri Mühendisliği lisans alanından mezunsan',
+      ozet: 'Diplomam İşletme. Endüstri mühendisliğinin temel işi olan ölçme, kayıp analizi ve süreç tasarımını bir üretim firmasında sahada uyguladım.',
+      not: 'Endüstri mühendisliği diplomam yok; Karadeniz Teknik Üniversitesi İşletme lisans mezunuyum.',
+      c: [
+        { p: 'egt', yap: ['Karadeniz Teknik Üniversitesi, İşletme (lisans), 2007–2010.', 'Süleyman Demirel Üniversitesi, Satış ve Pazarlama Yönetimi (önlisans), 2004–2006.'] },
+        { p: 'sol', yap: ['İş başına süreyi barkodla ölçen sistemi kurguladım; çalışan sayaç başlatmıyor, yalnızca barkod okutuyor.', 'Zaman kaybının oluştuğu yeri, arızayı, tamiri ve hurdayı ayrı katmanlarda izledik.'], sonuc: 'Ölçüm ve kayıp analizi masa başında kalmadı; sahada her gün çalışan bir sisteme dönüştü.' },
+        { p: 'sol', yap: ['Mevcut süreci (as-is) çizip hedef süreci (to-be) tasarladım, gereksinimleri çıkardım.'], sonuc: 'Süreç tasarımı 6 iş alanında 44 modülle canlı kullanıma geçti.' }
+      ] },
+    { id: 'z2', g: 'z', t: 'İyi derecede İngilizce biliyorsan',
+      ozet: 'İngilizcem B1. FERSAN’ın bağlı olduğu Develey grubunun dili olan Almancada Goethe sertifikalı B1 seviyedeyim.',
+      not: 'İngilizcem B1 seviyesinde.',
+      c: [ { p: 'dil', yap: ['Türkçe: ana dil', 'İngilizce: B1', 'Almanca: B1 (Goethe Sertifikası, 2024)', 'Fransızca: A1'] } ] },
+    { id: 'z3', g: 'z', t: 'MS Office programlarına ve yalın üretim sistemlerine hakimsen',
+      ozet: 'Excel’i ileri seviyede kullanıyorum; yönetim raporlarımı ve sunumlarımı Excel’le hazırladım. Yalın üretimi bir üretim firmasında ölçüm, kayıp azaltma ve standartlaştırmayla uyguladım.',
+      c: [
+        { p: 'sol', yap: ['ERP uyarlaması hazır olana kadar üretim takibi Google Sheets ve Apps Script ile yürütüldü; otomatik raporlar buradan gönderildi.'], sonuc: 'Mevcut düzen bozulmadan üretim kayda alındı ve raporlar otomatik gönderildi; biriken veri sonradan ERP’ye aktarıldı.' },
+        { p: 'sol', yap: ['Zaman kayıplarını tespit ederek üretimin kesintisiz ya da en az kesintiyle akmasını hedefledik.', 'Üretimi mevcut saha koşullarına göre değerlendirip verimliliği artırdık.'], sonuc: 'Birim üretim süresi yaklaşık %40 kısaldı.' },
+        { p: 'sol', yap: ['7 üretim prosesinde birim süre ve günlük üretim standardı belirlendi.'], sonuc: 'Standarttan sapma barkodlu süre takibiyle anlık izleniyor.' }
+      ] },
+    { id: 'z4', g: 'z', t: 'Analitik düşünme, proje yönetimi ve süreç takibi konusunda kendine güveniyorsan',
+      ozet: 'İhtiyacı analizle başlayıp canlı kullanıma kadar götüren projeleri planlayıp takip ettim; en kapsamlısı 44 modüllük ERP projesi.',
+      c: [
+        { p: 'sol', yap: ['As-is/to-be modellemesi ve gereksinim analiziyle projenin kapsamını çıkardım.', '6 iş alanında 44 modülü uygulama ekibiyle koordine ederek devreye aldık.'], sonuc: 'Proje 06/2025 – 09/2026 arasında tamamlandı; 6.937 otomatik test ve 270 kural kapısıyla güvence altında.' },
+        { p: 'kosgeb', yap: ['Pazar büyüklüğünü resmî vize istatistiğinden hesapladım.', '4 yıllık nakit akışını iyimser, temel ve kötümser senaryolarla modelledim.'], sonuc: 'Kurul aşamasını kesintisiz geçti: 1.673.600 TL’lik projenin 1.338.880 TL’lik destek talebi kurulca onaylandı.' },
+        { p: 'sol', yap: ['Her işin süresini barkodla kaydeden süreç takibini kurguladım.'], sonuc: 'Her işin termine göre önde mi geride mi olduğu otomatik görülüyor. Üretim ekibinin veri girişi barkod okutmaya indi; ek yük olmaktan çıkıp işin standardı haline geldi.' }
+      ] },
+    { id: 'z5', g: 'z', t: 'Güçlü iletişim becerilerinle farklı ekipler ve departmanlarla etkin koordinasyon sağlayabiliyorsan',
+      ozet: 'İçeride iş birimleri, dış uygulama ekibi ve genel müdür arasında; dışarıda 110 bayi ve 1.000’den fazla müşteriyle çalıştım.',
+      c: [
+        { p: 'sol', yap: ['Muhasebe, satın alma, personel ve üretim birimlerinin ihtiyaçlarını toplayıp dış uygulama ekibine gereksinim olarak aktardım.'], sonuc: 'Altı iş alanı tek bir ERP sisteminde buluştu.' },
+        { p: 'sol', yap: ['Genel müdürle istişare ederek kimin hangi kararı vereceğini ve hangi aşamadan sonra üst yönetime gidileceğini belirleyen yetki ve eskalasyon şemasını hazırladım.'], sonuc: 'Departmanlar arası karar sahibi netleşti; genel müdüre gelen konular azaldı.' },
+        { p: 'ted', yap: ['10 markadan 110 bayiyle fiyat ve stok veri akışını kurdum.'], sonuc: '129 araçlık tedarik bu ağ üzerinden yürüdü.' },
+        { p: 'ren', yap: ['1.000+ müşterilik portföyde aylık 250+ aktif müşteri ilişkisi.'], sonuc: 'Yılda 320–380 araç filo ve kurumsal satış, 120–150 uzun dönem kiralama.' }
+      ] },
+    { id: 'o1', g: 'o', t: 'Yalın araçlar ve uygulamalar konusunda bilgi sahibi olman',
+      ozet: 'Yalın üretimin “ölç, israfı bul, standartlaştır, görünür kıl” adımlarını Solidynamics’te uyguladım.',
+      c: [
+        { p: 'sol', yap: ['Barkodla iş başına süre ölçümü; kaybın yeri anlık görülüyor.', 'Arıza, tamir ve hurda takibi.'], sonuc: 'Bekleme ve hata israfı ölçülebilir hale geldi; müdahale hızlandı.' },
+        { p: 'sol', yap: ['Fikir Formu → İyileştirme Öneri Formu → Teknik Fizibilite Raporu → Karar Tutanağı akışını kurdum.'], sonuc: '15\'ten fazla iyileştirme önerisi kayda geçti; tamamı uygulandı.' },
+        { p: 'sol', yap: ['Süreçleri tek ekranda gösteren yönetim paneli.', 'Üretim personelini veri girişine dahil ettik.'], sonuc: 'Üretimin durumu anlık görülüyor.' },
+        { p: 'sol', yap: ['Genel müdürle istişare ederek yetki ve eskalasyon şemasını hazırladım.'], sonuc: 'Karar bekleme süresini kısaltan yetki kademeleri yazılı olarak tanımlandı.' }
+      ] },
+    { id: 'o2', g: 'o', t: 'Dijital dönüşüm ve dijital proje yönetimi deneyiminin bulunması',
+      ozet: 'Bir üretim firmasında açık kaynak ERP’yi firmanın ihtiyacına göre özelleştirme projesini yürüttüm; kendi dijital ürünlerimi de yapay zekâ destekli geliştirmeyle fikirden yayına kadar götürdüm.',
+      c: [
+        { p: 'sol', yap: ['Odoo ile 6 iş alanında 44 modüllük dönüşümün gereksinimini çıkardım, uygulama ekibiyle koordine ettim.', 'Özelleştirmeleri ve otomasyonları yapay zekâ destekli geliştirme araçlarıyla hazırladım.'], sonuc: 'Firmanın süreçleri tek bir ERP’de, en az veri girişiyle yürüyor.' },
+        { p: 'dg', yap: ['Sözlü sınav simülasyonu ve yapay zekâ ile sesten telaffuz ve akıcılık değerlendirmesi yapan uygulamayı tasarlayıp yayına aldım.'], sonuc: 'Ürün 03/2026’dan beri yayında: 425 alıştırma, 10 deneme sınavı, 3.500+ kelime.' },
+        { p: 'nexa', yap: ['Araç tedariki için kendi karar destek uygulamamı geliştirdim.'], sonuc: '1.535 araç versiyonunun fiyat ve ÖTV verisi tek yerde; aylık pazar raporu otomatik.' },
+        { p: 'fon', yap: ['Fon krizinde yatırımcılar için bilgi sitesini tasarlayıp yayına aldım.'], sonuc: '1 iş gününde yayında; ilk 3 günde 560+ ziyaretçi.' }
+      ] },
+    { id: 'o3', g: 'o', t: 'İş analitiği, raporlama ve fizibilite çalışmalarında aktif rol üstlenmiş olman',
+      ozet: 'Fizibiliteyi hem kendi girişimim için KOSGEB’e hem de bir üretim firmasının iyileştirme önerileri için hazırladım.',
+      c: [
+        { p: 'kosgeb', yap: ['Pazar büyüklüğü: Almanya ulusal vize istatistiğinden hedef kitle hesabı.', '60’tan fazla üründe rakip ve fiyat taraması.', 'Kalem kalem bütçe ve fiyat araştırması.', '4 yıllık nakit akışı; iyimser, temel ve kötümser senaryolar.', '12. ayda hedef tutmazsa harcamayı durduran karar kuralı.'], sonuc: 'Hedef kitle 30.024 kişi olarak hesaplandı; 4 yıllık nakit akışı 3 senaryoyla modellendi; kurul kesintisiz geçti.', hesap: 'Kaynak: 2025 Almanya ulusal vize istatistiği (Türkiye: eş birleşimi 12.956 + çalışma 17.068).' },
+        { p: 'sol', yap: ['İyileştirme önerilerini Teknik Fizibilite Raporu ile değerlendiren süreci kurdum.'], sonuc: 'Öneriler sezgiyle değil, fizibilite raporuyla karara bağlanıyor.' },
+        { p: 'nexa', yap: ['1.535 araç versiyonunda fiyat ve ÖTV dilim analizi.'], sonuc: 'Aylık pazar raporu kendiliğinden hazırlanıyor.' },
+        { p: 'ren', yap: ['Bölge hedeflerini KPI bazında izleyip yönetime periyodik rapor sundum.', 'Fiyat ve teklif çalışmalarını rakip analizine dayandırdım.'] }
+      ] },
+    { id: 'o4', g: 'o', t: 'Proaktif, sonuç odaklı ve değişen önceliklere hızlı adapte olabilmen',
+      ozet: 'Bir ihtiyacı gördüğümde beklemeden çalışan bir çözüme dönüştürürüm; satıştan süreç ve dijital dönüşüme geçişimi de böyle yaptım.',
+      c: [
+        { p: 'fon', yap: ['131 fonun tasfiyesiyle ortaya çıkan bilgi ihtiyacını görüp yapay zekâ destekli geliştirmeyle gönüllü bir bilgi sitesi kurdum.', 'SPK duyurularını otomatik takip eden altyapı.'], sonuc: 'İhtiyaç görüldükten sonra 1 iş gününde yayına alındı; ilk 3 günde 560+ kişiye ulaştı.' },
+        { p: 'kosgeb', yap: ['KOSGEB başvurusunu yaklaşık iki haftada hazırladım: bütçe, fiyat teklifleri, nakit akışı ve tanıtım videosu.'], sonuc: '16 sayfalık proje dosyası, 11 kalem fiyat kanıtı ve 10 dakikalık video zamanında teslim edildi; kurul kesintisiz geçti.' },
+        { p: 'ren', yap: ['Bölgede filo ve kurumsal satış hedeflerini KPI ile takip ettim.'], sonuc: '12 satış danışmanı arasında satışta sürekli ilk 5, kârlılıkta ilk 3.' }
+      ] },
+    { id: 'o5', g: 'o', t: 'Aynı anda birden fazla projeyi planlayıp başarıyla takip edebilmen',
+      ozet: '2024–2026 arasında, en yoğun dönemde 5 işi aynı anda yürüttüm; her birinin somut bir çıktısı var.',
+      timeline: true, c: [] },
+    { id: 's1', g: 's', t: 'Şirketin operasyonel süreçlerini sürekli geliştirmek, yalın dönüşüm kültürünü yaygınlaştırmak',
+      ozet: 'Tek seferlik düzeltme değil, sürekliliği olan bir iyileştirme düzeni kurdum: öneri sistemi, yazılı kurallar, tanımlı Ar-Ge süreci.',
+      c: [
+        { p: 'sol', yap: ['Çalışanların fikrini forma, formu fizibiliteye, fizibiliteyi karar tutanağına bağlayan akışı kurdum.'], sonuc: 'İyileştirme kişiye değil sürece bağlandı; gelen önerilerin tamamı uygulandı.' },
+        { p: 'sol', yap: ['Şirket yönetmeliği, personel el kitabı, prim yönetmeliği ve İSG dokümanlarıyla kurumsallaşmaya destek verdim; yönetmelikler tüm çalışanlara tebliğ edildi.'], sonuc: 'Yönetmelikler 22 çalışanın tamamına tebliğ edildi; her karar yazılı.' },
+        { p: 'sol', yap: ['Kimin hangi kararı vereceğini yazılı hale getiren yetki ve eskalasyon şemasını genel müdürle istişare ederek hazırladım.'], sonuc: 'En alttan en üste her birimin görevi, yetkisi, yetki sınırı ve yetki devri tanımlandı.' },
+        { p: 'sol', yap: ['Fikirden seri üretime 9 aşamalı Ar-Ge süreci tasarlandı.'], sonuc: 'Yeni ürün fikri seri üretime kadar 37 formla izlenen tanımlı bir süreçten geçiyor.' }
+      ] },
+    { id: 's2', g: 's', t: 'Dijitalleşme fırsatlarını hayata geçirmek',
+      ozet: 'Manuel yapılan işleri bulup otomatiğe bağladım; fırsatı görmekle kalmayıp devreye aldım.',
+      c: [
+        { p: 'sol', yap: ['E-fatura, banka mutabakatı, fatura–sipariş–mal kabul kontrolü ve bordro otomasyonu.', 'Fiş okumadan masraf girişine otomatik akış.', 'Sorumlu izindeyken de çalışan zamanlanmış rapor e-postaları.'], sonuc: 'Tekrarlanan aylık işler 995 dakikadan 95 dakikaya indi: ayda 15 saat, yılda 180 saat kazanç.', hesap: 'Hesap: aylık hacimler veritabanından sayıldı, elle işlem süreleri tipik sürelerle hesaplandı. En büyük kalem e-fatura kaydı (480 → 30 dk).' },
+        { p: 'kk', yap: ['KOBİ’lerin yönetmelik ve evrak işini dijitale taşıyan uygulama: 32 belge taslağı, personel kartı, evrak defteri, yasal takvim.'], sonuc: 'Solidynamics’in kurumsallaşma sürecinde kullanıldı.' },
+        { p: 'fon', yap: ['SPK duyurularını otomatik takip eden bilgi sitesi.'], sonuc: 'Yatırımcılar bilgiye tek adresten ulaştı; ilk 3 günde 560+ ziyaretçi.' }
+      ] },
+    { id: 's3', g: 's', t: 'Veri temelli analizlerle yönetimin stratejik karar alma süreçlerini desteklemek',
+      ozet: 'Kararları veriye bağlayan araçlar ve analizler hazırladım: fiyat analitiği, maliyet senaryoları, nakit akışı.',
+      c: [
+        { p: 'nexa', yap: ['1.535 versiyonda fiyat ve ÖTV dilim analizi, 110 bayilik ağ takibi.'], sonuc: 'Hangi bayiden, hangi fiyatla tedarik edileceği veriye dayanıyor.' },
+        { p: 'ted', yap: ['Satın alma ve operasyonel kiralama senaryolarını maliyet açısından karşılaştırdım.'], sonuc: 'Müşteriye maliyet odaklı karar desteği.' },
+        { p: 'kosgeb', yap: ['Üç senaryo ve 12. ayda harcamayı durduran karar kuralı.'], sonuc: 'Kullanıcı 12. ayda 245 ve altında kalırsa 360 bin TL reklam harcaması durur: kötümser senaryoda 4. yıl sonu nakit −1,45 milyon TL yerine +109 bin TL.', hesap: 'Kaynak: KOSGEB’e sunulan proje dosyası; senaryolar nakit akışı modelinde hesaplandı.' }
+      ] },
+    { id: 's4', g: 's', t: 'Performans, verimlilik, maliyet, kapasite ve iş gücü analizlerini gerçekleştirmek',
+      ozet: 'Verimliliği iş başına süreyle, performansı KPI’larla, maliyeti satın alma ve senaryo analiziyle ölçtüm.',
+      c: [
+        { p: 'sol', yap: ['İş başına süre ve toplam üretim süresi kaydı.', 'Termine göre önde/geride takibi.'], sonuc: 'Planlama gerçek sürelere dayanıyor; birim üretim süresi yaklaşık %40 kısaldı.' },
+        { p: 'sol', yap: ['Performans verisi ve KPI’larla çalışan performans prim sistemi ve yönetmeliği.'], sonuc: 'Performans ölçülebilir ve prime bağlı.' },
+        { p: 'bay', yap: ['~12 milyon ₺ yıllık satın almada pazar araştırması ve maliyet analizi.', '1.000+ SKU’luk envanterde stok ve depo yönetimi.'], sonuc: 'Fabrikanın %30 iskontosu yerine bayilerden %40–42: aynı ürün yaklaşık %14–17 daha ucuz.' },
+        { p: 'sol', yap: ['Belge ve personel hacmine göre elle ve sistemle gereken süreyi karşılaştırdım.'], sonuc: 'İş 10 katına çıktığında elle 2 ek kişi gerekirken sistemle mevcut ekip yetiyor.' }
+      ] },
+    { id: 's5', g: 's', t: 'İş birimleri ile IT arasında köprü kurarak dijital proje portföyünü koordine etmek, ROI ve kullanıcı adaptasyon oranlarını takip etmek',
+      ozet: 'İş birimlerinin ihtiyacını IT’nin anlayacağı gereksinime çevirdim; kazancı ve kullanıcıların sisteme katılımını takip ettim.',
+      c: [
+        { p: 'sol', yap: ['Birimlerin ihtiyacını as-is/to-be ile gereksinime çevirip uygulama ekibine aktardım.'], sonuc: '44 modül, 6 iş alanı.' },
+        { p: 'sol', yap: ['Üretim personelini veri girişine dahil ettik.', 'Ekranları en az veri girişiyle kullanılacak şekilde kurguladık.'], sonuc: 'Üretim personeli dahil 22 çalışanın tamamı sistemi kullanıyor; işler aksamadan.' },
+        { p: 'sol', yap: ['Otomasyonların getirisini zaman kazancı olarak hesapladım.'], sonuc: 'İlk yıl 497 saat kazanç: 317 saat veri devri ve yılda 180 saat tekrar eden iş.' }
+      ] },
+    { id: 's6', g: 's', t: 'Şirketin dijitalleşme ihtiyaçlarını süreç bazlı analiz etmek; otomasyon (RPA) ve yapay zeka fırsatlarını değerlendirmek',
+      ozet: 'Dijitalleşme ihtiyacını süreçten başlayarak analiz ederim; tekrarlanan işleri otomasyona bağlar, yapay zekâ araçlarını bütün projelerimde aktif kullanırım.',
+      c: [
+        { p: 'sol', yap: ['Mevcut süreci (as-is) çizip hedef süreci (to-be) tasarladım.'], sonuc: 'İhtiyaçlar süreç haritasından çıkarıldı.' },
+        { p: 'sol', yap: ['Fiş okumadan masraf girişine, banka hareketinden mutabakata kadar kurala bağlı tekrarlanan işleri otomatikleştirdik.'], sonuc: 'RPA’nın hedeflediği tekrarlanan manuel iş yükü azaldı.' },
+        { p: 'sol', yap: ['ERP özelleştirmelerini ve otomasyonları yapay zekâ destekli geliştirme araçlarıyla hazırladım.'], sonuc: 'Yapay zekâ deneme olarak değil, her gün kullanılan bir ERP’nin geliştirilmesinde kullanıldı.' },
+        { p: 'dg', yap: ['Yapay zekâ ile sesten telaffuz ve akıcılık değerlendirmesi yapan ürünü geliştirdim.'], sonuc: 'Yapay zekâ gerçek bir ürünün içinde, ölçülebilir bir görevde çalışıyor.' },
+        { p: 'dg', yap: ['Instagram içerik üretimini uçtan uca bir hatta çevirdim: seslendirme, video üretimi, yayın planı ve yayın otomatik; her içerik yayından önce onayıma düşüyor.'], sonuc: 'Günde 4, haftada 28 video. İçerik dağılımı her hafta izlenme ve etkileşim verisine göre yeniden kuruluyor; düşük performanslı dört format bu veriyle kaldırıldı.' }
+      ] },
+    { id: 's7', g: 's', t: 'Şirket KPI ve OGSM hedeflerinin takibini koordine etmek, yönetim dashboardları tasarlamak ve kritik raporlar oluşturmak',
+      ozet: 'KPI tanımlama, yönetim paneli ve otomatik raporlama tarafında deneyimim var.',
+      not: 'OGSM’i isim olarak kullanmadım. OGSM’in takip kısmı olan KPI, yönetim paneli ve düzenli raporlama tarafında çalıştım.',
+      c: [
+        { p: 'sol', yap: ['Performans verisi ve KPI’lar oluşturduk.', 'ERP’ye uygun yönetim paneli: süreçler ve iyileştirme aksiyonları uçtan uca tek ekranda.'], sonuc: 'Yönetim anlık veriyle karar veriyor.' },
+        { p: 'sol', yap: ['Sorumlu izindeyken de çalışan zamanlanmış rapor e-postaları.'], sonuc: 'Kritik raporlar kişiye bağlı kalmadan zamanında gidiyor.' },
+        { p: 'dg', yap: ['14 bölümlü yönetim paneli kurdum: üyeler, siparişler, faturalar, giderler, yapay zekâ kullanım maliyeti, güvenlik.'], sonuc: 'Aylık gelir, gider ve kâr/zarar tek ekranda; aynı özet her gün otomatik rapor olarak geliyor.' },
+        { p: 'ren', yap: ['KPI bazlı performans takibi ve yönetime periyodik raporlama.'] }
+      ] }
+  ];
+
+  var TL = [
+    { ad: 'Filo ve araç tedariki', alt: 'serbest çalışma', b: [2024, 1], s: [2026, 11], out: '110 bayi, 129 araç' },
+    { ad: 'ERP projesi', alt: 'Solidynamics', b: [2025, 6], s: [2026, 9], out: '44 modül canlıda; ilk yıl 497 saat kazanç' },
+    { ad: 'Nexa', alt: 'fiyat ve pazar analitiği', b: [2025, 9], s: [2026, 11], out: 'Aylık otomatik pazar raporu' },
+    { ad: 'DeutschGate', alt: 'ürün geliştirme', b: [2026, 3], s: [2026, 11], out: 'Ürün yayında' },
+    { ad: 'Fon Krizi', alt: 'gönüllü proje', b: [2026, 9], s: [2026, 9], out: '1 iş gününde yayında; 3 günde 560+ ziyaretçi' },
+    { ad: 'KOSGEB fizibilitesi', alt: 'DeutschGate', b: [2026, 10], s: [2026, 11], out: 'Kurul kesintisiz geçti; 1,34 milyon TL destek' }
+  ];
+  // YZ sinyali: Claude'un yalnız bu sayfadaki kanıtlara bakarak önerdiği puan ve gerekçesi (25.11.2026). Toplama katılmaz.
+  var YZ = {
+    z1: [0, 'Diploma şartı karşılanmıyor; İşletme mezunu. Saha uygulamaları diğer maddelerde değerlendirilmeli.'],
+    z2: [1, 'İngilizce B1; “iyi derece” genellikle B2 ve üstü sayılır. Almanca B1 ek dil.'],
+    z3: [2, 'MS Office karşılanıyor; Sheets ve Apps Script somut bir kullanımla destekli. Yalın tarafında israf analizi (birim üretim süresinde yaklaşık %40 kısalma) ve 7 proseste standart iş tek firmada uygulanmış; formel yalın eğitimi ve 5S, SMED gibi araçlar belirtilmemiş.'],
+    z4: [2, 'Analiz ve süreç takibi güçlü kanıtlı. Proje yönetimi koordinasyon düzeyinde; metodoloji ve ekip yönetimi kanıtı sınırlı.'],
+    z5: [3, 'İç (birimler, uygulama ekibi, genel müdür) ve dış (110 bayi, 1.000+ müşteri) paydaşlarla çok sayıda somut örnek.'],
+    o1: [2, 'İş ölçümü, Kaizen öneri sistemi, standart iş ve görsel yönetim tek firmada uygulanmış. Formel yalın eğitimi belirtilmemiş.'],
+    o2: [3, 'Tamamlanmış bir ERP özelleştirme projesi ve yayında olan birden fazla dijital ürün; çıktılar somut.'],
+    o3: [3, 'Pazar, bütçe, nakit akışı ve senaryo içeren fizibilite dış kurul değerlendirmesinden geçmiş; ek olarak fiyat analitiği.'],
+    o4: [2, 'Güçlü örnekler var (1 iş gününde yayın, Renault’da 12 kişi arasında sürekli ilk 5); bu bir kişilik özelliği, mülakatta doğrulanmalı.'],
+    o5: [3, '2024–2026’da tarihleri örtüşen 6 iş; her birinin somut çıktısı var.'],
+    s1: [3, 'Öneri sistemi (15\'ten fazla önerinin tamamı uygulanmış), 22 çalışana tebliğ edilen yazılı kurallar ve 9 aşamalı Ar-Ge süreci; tek firmada.'],
+    s2: [3, 'Otomasyonlar devreye alınmış; kazanç veritabanı hacimleriyle hesaplanmış (ayda 15 saat, ilk yıl 497 saat); ek dijital ürünler.'],
+    s3: [2, 'Fiyat analitiği ve senaryo analizi var; büyük bir şirkette üst yönetime stratejik karar desteği örneği sınırlı.'],
+    s4: [3, 'Verimlilik (birim üretim süresinde yaklaşık %40 kısalma, aylık iş 995 → 95 dk), kapasite ve iş gücü senaryosu ve maliyet (yaklaşık %14–17 düşük alım) kanıtlı.'],
+    s5: [2, 'Gereksinim analizi, ölçülmüş getiri ve üretim dahil 22 çalışanın tamamının kullanımı güçlü; kurumsal ölçekte çok birimli IT proje portföyü deneyimi görünmüyor.'],
+    s6: [3, 'Yapay zekâ araçları ERP özelleştirmesinden ürün geliştirmeye kadar bütün projelerde aktif kullanılmış; kurala bağlı otomasyon ve insan onaylı, veriye göre ayarlanan bir içerik üretim hattı var. RPA aracı (UiPath vb.) deneyimi belirtilmemiş.'],
+    s7: [2, 'KPI, iki ayrı yönetim paneli (üretim firması ve kendi ürünü; gelir, gider, kâr/zarar) ve otomatik raporlama var; OGSM kullanılmamış.']
+  };
+  var KISA = {
+    z1: 'Endüstri Mühendisliği lisansı', z2: 'İyi derecede İngilizce', z3: 'MS Office ve yalın üretim', z4: 'Analiz, proje, süreç takibi', z5: 'Departmanlar arası koordinasyon',
+    o1: 'Yalın araçlar', o2: 'Dijital dönüşüm', o3: 'Analitik, raporlama, fizibilite', o4: 'Proaktif, hızlı uyum', o5: 'Birden fazla proje',
+    s1: 'Sürekli süreç geliştirme', s2: 'Dijitalleşme fırsatları', s3: 'Veriyle karar desteği', s4: 'Performans ve maliyet analizi', s5: 'İş birimi – IT köprüsü', s6: 'Otomasyon ve yapay zekâ', s7: 'KPI, OGSM, yönetim paneli'
+  };
+  // Her maddede gösterilen en net kanıtlar: [kart sırası, o maddeye göre yazılmış kısa eylem]. Sonuç, kartın o maddeye özel sonuç cümlesidir.
+  var TK = {
+    z1: [[0, 'İşletme lisansı, KTÜ (2007–2010)'], [1, 'Barkodla iş başına süre ölçümü kurgulandı'], [2, 'Mevcut ve hedef süreç tasarlandı, gereksinimler çıkarıldı']],
+    z2: [[0, 'İngilizce B1 · Almanca B1 (Goethe Sertifikası, 2024)']],
+    z3: [[0, 'ERP uyarlaması hazır olana kadar üretim takibi Sheets ve Apps Script ile yürütüldü'], [1, 'İsraf analizi: zaman kayıpları tespit edildi; tezgâh düzeni ve üretim sırası üretim ekibiyle yeniden tasarlandı'], [2, 'Standart iş: 7 üretim prosesinde birim süre ve günlük üretim standardı belirlendi']],
+    z4: [[0, 'Kapsam as-is/to-be ile çıkarıldı, 44 modül koordine edildi'], [1, 'Pazar hesabı ve 3 senaryolu 4 yıllık nakit akışı'], [2, 'Her işin süresini barkodla kaydeden takip']],
+    z5: [[0, 'Birimlerin ihtiyacı dış uygulama ekibine aktarıldı'], [1, 'Genel müdürle yetki ve eskalasyon şeması hazırlandı'], [2, '110 bayiyle fiyat ve stok veri akışı kuruldu']],
+    o1: [[0, 'İş ölçümü: barkodla iş başına süre ölçümü; arıza, tamir ve hurda takibi'], [1, 'Kaizen öneri sistemi: fikir → öneri → fizibilite → karar akışı kuruldu'], [2, 'Görsel yönetim: tek ekranda yönetim paneli; personel veri girişinde']],
+    o2: [[0, 'Açık kaynak ERP (Odoo) 44 modülle firmaya göre özelleştirildi'], [1, 'Sesli sınav simülasyonlu uygulama yayına alındı'], [2, 'Tedarik için karar destek uygulaması geliştirildi']],
+    o3: [[0, 'Pazar, rakip, bütçe, 4 yıllık nakit akışı, 3 senaryo'], [1, 'Öneriler için Teknik Fizibilite Raporu süreci kuruldu'], [2, '1.535 versiyonda fiyat ve ÖTV dilim analizi']],
+    o4: [[0, 'Bilgi ihtiyacı görülüp gönüllü bir site kuruldu'], [1, 'KOSGEB başvurusu yaklaşık iki haftada hazırlandı'], [2, 'Bölge satış ve kârlılık hedefleri KPI ile takip edildi']],
+    s1: [[0, 'Kaizen öneri sistemi kuruldu: fikirden karar tutanağına uzanan akış'], [1, 'Yönetmelikler hazırlandı, herkese tebliğ edildi'], [3, 'Fikirden seri üretime 9 aşamalı Ar-Ge süreci tasarlandı']],
+    s2: [[0, 'E-fatura, mutabakat, bordro ve masraf otomasyonu'], [1, 'Yönetmelik ve evrak işini dijitale taşıyan uygulama'], [2, 'SPK duyurularını otomatik izleyen bilgi sitesi']],
+    s3: [[0, '1.535 versiyonda fiyat ve ÖTV, 110 bayi takibi'], [1, 'Satın alma ve kiralama maliyet açısından karşılaştırıldı'], [2, 'Üç senaryolu nakit akışı ve 12. ay durdurma kuralı kuruldu']],
+    s4: [[0, 'İş başına ve toplam üretim süresi kayda alındı'], [3, 'İş hacmi büyüdükçe gereken personel hesaplandı'], [2, 'Aynı ürün fabrika yerine diğer bayilerden temin edildi']],
+    s5: [[0, 'İhtiyaçlar gereksinime çevrilip uygulama ekibine aktarıldı'], [1, 'Personel veri girişine dahil edildi'], [2, 'Otomasyonun getirisi zaman kazancı olarak hesaplandı']],
+    s6: [[1, 'Kurala bağlı tekrarlanan işler otomatikleştirildi'], [2, 'ERP yapay zekâ destekli araçlarla geliştirildi'], [4, 'İçerik üretimi onaylı, otomatik bir hatta çevrildi']],
+    s7: [[0, 'KPI’lar ve uçtan uca yönetim paneli kuruldu'], [1, 'Zamanlanmış rapor e-postaları kurgulandı'], [2, 'DeutschGate için 14 bölümlü yönetim paneli kuruldu']]
+  };
+  var AY = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+  var LBL = ['Yok', 'Kısmen', 'Karşılıyor', 'Güçlü'];
+  var FIN = 'fin';
+  var KEY = 'fersan-uygunluk-v5';
+
+  var st = { cur: 'z1', puan: {}, w: { z: 3, o: 2, s: 1 }, notes: '' };
+  try { var raw = localStorage.getItem(KEY); if (raw) { var sv = JSON.parse(raw); if (sv && typeof sv === 'object') { st.puan = sv.puan || {}; st.w = sv.w || st.w; st.notes = sv.notes || ''; if (sv.cur) st.cur = sv.cur; } } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ puan: st.puan, w: st.w, notes: st.notes, cur: st.cur })); } catch (e) {} }
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function grp(id) { for (var i = 0; i < G.length; i++) if (G[i].id === id) return G[i]; }
+  function ix(id) { for (var i = 0; i < K.length; i++) if (K[i].id === id) return i; return K.length; }
+  function scored() { return K.filter(function (k) { return st.puan[k.id] != null; }).length; }
+  function calc() {
+    var top = 0, max = 0, gs = {};
+    G.forEach(function (g) { gs[g.id] = { sum: 0, n: 0, tot: 0 }; });
+    K.forEach(function (k) { gs[k.g].tot++; var p = st.puan[k.id]; if (p == null) return; gs[k.g].sum += p; gs[k.g].n++; top += p * st.w[k.g]; max += 3 * st.w[k.g]; });
+    return { pct: max ? Math.round(top / max * 100) : null, gs: gs };
+  }
+
+  function renderBand() {
+    var n = scored(), r = calc(), i = ix(st.cur), h = '';
+    K.forEach(function (k, j) { h += '<button type="button" class="seg' + (st.puan[k.id] != null ? ' done' : '') + (k.id === st.cur ? ' cur' : '') + '" data-id="' + k.id + '" title="' + (j + 1) + '. ' + esc(KISA[k.id]) + '" aria-label="' + (j + 1) + '. madde"></button>'; });
+    h += '<button type="button" class="seg' + (st.cur === FIN ? ' cur' : n === K.length ? ' done' : '') + '" data-id="' + FIN + '" title="Değerlendirme notu" aria-label="Değerlendirme notu"></button>';
+    document.getElementById('segs').innerHTML = h;
+    document.getElementById('pl-left').textContent = st.cur === FIN ? 'Değerlendirme notu' : st.cur === 'ozet' ? 'Karşılama' : 'Madde ' + (i + 1) + ' / ' + K.length + ' · puanı siz verin';
+    document.getElementById('pl-right').textContent = n === K.length ? 'Tamamlandı' : n ? (K.length - n) + ' madde kaldı' : K.length + ' madde';
+    document.getElementById('pct').textContent = r.pct == null ? '–' : '%' + r.pct;
+    document.getElementById('cover').textContent = n ? 'sizin puanınız' : 'henüz puan yok';
+  }
+
+  function renderList() {
+    var h = '';
+    G.forEach(function (g) {
+      h += '<div class="g-head">' + esc(g.ad) + '</div>';
+      K.forEach(function (k, j) {
+        if (k.g !== g.id) return;
+        var p = st.puan[k.id];
+        h += '<button type="button" class="crit' + (p != null ? ' done' : '') + '" data-id="' + k.id + '" aria-current="' + (k.id === st.cur) + '" title="' + esc(k.t) + '"><span class="n">' + (j + 1) + '</span><span class="lbl">' + esc(KISA[k.id]) + '</span><span class="dot">' + (p != null ? p : '') + '</span></button>';
+      });
+    });
+    h += '<button type="button" class="fin-link" data-id="' + FIN + '" aria-current="' + (st.cur === FIN) + '">Değerlendirme notunuz →</button>';
+    document.getElementById('list').innerHTML = (MODE === 'a' ? '' : '<button type="button" class="oz-link" data-id="ozet" aria-current="' + (st.cur === 'ozet') + '">Karşılama</button>') + h;
+  }
+
+  function idxm(ym) { return (ym[0] - 2024) * 12 + (ym[1] - 1); }
+  function timeline() {
+    var N = idxm([2026, 11]) + 1, peak = 0, at = 0;
+    for (var m = 0; m < N; m++) { var c = 0; TL.forEach(function (t) { if (idxm(t.b) <= m && m <= idxm(t.s)) c++; }); if (c > peak) { peak = c; at = m; } }
+    var h = '<div class="tl"><div class="tl-top"><b>Ocak 2024 – Kasım 2026</b><span>En yoğun ay: ' + AY[at % 12] + ' ' + (2024 + Math.floor(at / 12)) + ', ' + peak + ' iş aynı anda</span></div><div class="tl-grid">';
+    TL.forEach(function (t) {
+      var a = idxm(t.b), b = idxm(t.s);
+      h += '<div class="tl-l">' + esc(t.ad) + '</div><div class="tl-tr"><div class="tl-bar" style="left:' + (a / N * 100).toFixed(2) + '%;width:' + ((b - a + 1) / N * 100).toFixed(2) + '%"></div><div class="tl-pk" style="left:calc(' + ((at + 0.5) / N * 100).toFixed(2) + '% - 1px)"></div></div><div class="tl-o">' + esc(t.out) + '</div>';
+    });
+    h += '<div></div><div class="tl-ax">';
+    [2024, 2025, 2026].forEach(function (y) { h += '<span style="left:' + (idxm([y, 1]) / N * 100).toFixed(2) + '%">' + y + '</span>'; });
+    return h + '</div><div></div></div></div>';
+  }
+
+  function hl(s) { return esc(s).replace(/(?<![\w\/])(~?\d[\d.,]*\+?)(?![\d\/])(\s(?!ve\b|ile\b|veya\b|yerine\b)(?:iş\s)?[^\s,.;:]+)?/g, '<b>$1$2</b>'); }
+  function evRow(c, n, eylem) {
+    var e = P[c.p], son = c.sonuc || c.hedef;
+    var src = esc(e.t.split(' · ')[0]);
+    if (!son) return '<div class="row-e fact"><div class="do"><span class="lab">Bilgi</span>' + esc(eylem || c.yap.join(' · ')) + '<span class="src">' + src + '</span></div></div>';
+    return '<div class="row-e"><div class="do">' + esc(eylem || c.yap[0]) + '<span class="src">' + src + '</span></div><div class="ar" aria-hidden="true"><span>→</span></div><div class="res">' + (c.sonuc ? '' : '<em>Amaç: </em>') + hl(son) + (c.hesap ? '<details class="calc"><summary>' + (/^Kaynak/.test(c.hesap) ? 'Kaynak' : 'Nasıl hesaplandı') + '</summary>' + esc(c.hesap.replace(/^(Hesap|Kaynak): /, '')) + '</details>' : '') + '</div></div>';
+  }
+
+
+  function memoText() {
+    var r = calc(), n = scored(), by = { 3: [], 2: [], 1: [], 0: [] };
+    K.forEach(function (k) { var p = st.puan[k.id]; if (p != null) by[p].push(KISA[k.id]); });
+    var t = 'DEĞERLENDİRME NOTU\nAday: Berk Yardımoğlu\nPozisyon: İş Geliştirme Yöneticisi / Yönetmeni – FERSAN\n';
+    t += 'Puanlanan madde: ' + n + '/' + K.length + (r.pct == null ? '' : ' · Ağırlıklı uygunluk: %' + r.pct) + ' (katsayı: zorunlu ' + st.w.z + ', öne çıkaran ' + st.w.o + ', sorumluluk ' + st.w.s + ')\n';
+    [3, 2, 1, 0].forEach(function (s) { if (by[s].length) t += '\n' + LBL[s] + ' (' + s + '):\n' + by[s].map(function (x) { return '• ' + x; }).join('\n') + '\n'; });
+    if (st.notes.trim()) t += '\nNot: ' + st.notes.trim() + '\n';
+    return t + '\nKanıtlar ve ayrıntılar: aday uygunluk sayfası ve ekteki özgeçmiş.';
+  }
+  function memoHtml() {
+    var r = calc(), n = scored(), by = { 3: [], 2: [], 1: [], 0: [] };
+    K.forEach(function (k) { var p = st.puan[k.id]; if (p != null) by[p].push(KISA[k.id]); });
+    var h = '<p><b>Aday:</b> Berk Yardımoğlu · <b>Pozisyon:</b> İş Geliştirme Yöneticisi / Yönetmeni</p><p><b>Puanlanan:</b> ' + n + '/' + K.length + (r.pct == null ? '' : ' · <b>Ağırlıklı uygunluk:</b> %' + r.pct) + '</p>';
+    [3, 2, 1, 0].forEach(function (s) { if (by[s].length) h += '<p><b>' + LBL[s] + ' (' + s + '):</b> ' + esc(by[s].join(', ')) + '</p>'; });
+    if (!n) h += '<p class="ph">Henüz puan verilmedi.</p>';
+    return h;
+  }
+
+  function renderFinal() {
+    var n = scored(), h = '<div class="inner"><div class="crumb"><span class="chip">Son adım</span><span>' + (n === K.length ? 'Bütün maddeler puanlandı' : n + ' / ' + K.length + ' madde puanlandı') + '</span></div><h2 class="title">Değerlendirme notunuz</h2>';
+    h += '<div class="fin"><div><div class="fin-sec"><h3>Yöneticinize iletilecek not</h3><div class="memo" id="memo">' + memoHtml() + '</div><div class="row"><button class="btn pri" id="copy" type="button">Notu kopyala</button><button class="btn" id="reset" type="button">Puanları sıfırla</button><span class="status" id="status" role="status"></span></div></div>';
+    h += '<div class="fin-sec"><h3><label for="notes">Kendi notunuz</label></h3><textarea id="notes" placeholder="Görüşmede sormak istedikleriniz, çekinceleriniz…">' + esc(st.notes) + '</textarea></div></div><div>';
+    h += '<div class="fin-sec plain"><h3>Değerlendirmenizi benimle de paylaşır mısınız?</h3><p>Sonuç ne olursa olsun, notunuzu bana da iletirseniz kendi göremediğim eksikleri görmeme ve kendimi geliştirmeme destek olmuş olursunuz. Olumlu ya da olumsuz her geri bildirim için şimdiden teşekkür ederim.</p><div class="row"><strong id="mail">byardimoglu@gmail.com</strong><button class="btn" id="copy-mail" type="button">Adresi kopyala</button></div></div>';
+    h += '<div class="fin-sec"><h3>Kanıtlar</h3><div class="links"><div><span>Özgeçmiş</span><span>Kariyer.net başvurusunda · talep üzerine e-posta ile</span></div><div><span>Referans</span><span>Solidynamics genel müdürü · talep üzerine</span></div><div><span>LinkedIn</span><a href="https://www.linkedin.com/in/berk-yardimo%C4%9Flu-859b8297/" target="_blank" rel="noopener">linkedin.com/in/berk-yardimoğlu-859b8297</a></div><div><span>Telefon</span><span>+90 506 280 25 35</span></div></div></div>';
+    return h + '</div></div></div>';
+  }
+
+  function scoreHtml() {
+    var p = st.puan[st.cur], y = YZ[st.cur], i = ix(st.cur), h = '<div class="scorebox"><div class="sb-head"><b>Bu maddeye puanınız</b><span>Sarı YZ işareti: yapay zekânın önerisi</span></div><div class="seg4" role="group" aria-label="Puan">';
+    LBL.forEach(function (l, n) { var sig = y && y[0] === n; h += '<button type="button" data-p="' + n + '" aria-pressed="' + (p === n) + '"' + (sig ? ' class="sig" title="Yapay zekânın önerdiği puan"' : '') + '><b>' + n + '</b><span>' + l + '</span></button>'; });
+    h += '</div>' + (y ? '<p class="sigline"><b>YZ önerisi ' + y[0] + ':</b> ' + esc(y[1]) + '</p>' : '');
+    h += '<div class="navrow"><button class="btn" id="prev" type="button"' + (i === 0 && MODE === 'a' ? ' disabled' : '') + '>← Önceki</button><button class="btn pri" id="next" type="button">' + (i === K.length - 1 ? 'Nota git →' : 'Sonraki →') + '</button></div></div>';
+    return h;
+  }
+
+  function renderMain() {
+    var main = document.getElementById('main'), h;
+    if (st.cur === FIN) h = renderFinal();
+    else if (st.cur === 'ozet') h = renderWel();
+    else {
+      var i = ix(st.cur), k = K[i], g = grp(k.g);
+      h = '<div class="inner"><h2 class="title"><span class="t-no">' + (i + 1) + '</span><span>' + esc(k.t) + '</span></h2>';
+      h += '<div class="lead"><span>Kısaca</span><p>' + esc(k.ozet) + '</p></div>';
+      if (k.not) h += '<p class="note"><b>Açık not:</b> ' + esc(k.not) + '</p>';
+      if (k.timeline) h += timeline();
+      if (k.c.length) {
+        var sel = TK[k.id] || k.c.map(function (c, n) { return [n, null]; });
+        var sonucVar = sel.some(function (x) { var c = k.c[x[0]]; return c.sonuc || c.hedef; });
+        h += (sonucVar ? '<div class="evh"><span>Yapılan</span><span></span><span>Sonuç</span></div>' : '') + '<div class="rows">' + sel.map(function (x) { return evRow(k.c[x[0]], x[0], x[1]); }).join('') + '</div>';
+      }
+      h += '<div id="scorewrap">' + scoreHtml() + '</div></div>';
+    }
+    main.innerHTML = h;
+    main.classList.remove('swap'); void main.offsetWidth; main.classList.add('swap');
+    stage(main);
+  }
+
+  // Madde açılışı: soru, Kısaca, kanıtlar ve puan kutusu yukarıdan aşağı sırayla belirir (toplam yaklaşık yarım saniye).
+  function stage(main) {
+    var inner = main.querySelector('.inner'), fin = st.cur === FIN, t = 0;
+    main.classList.toggle('plain', fin);
+    if (!inner || fin) return;
+    Array.prototype.forEach.call(inner.querySelectorAll('.wl-a, .title, .oz-sub, .oz-col, .oz-map, .oz-cta, .lead, .note, .tl, .ctx, .evh, .row-e, #scorewrap'), function (el) {
+      el.classList.add('stp'); el.style.setProperty('--d', t.toFixed(2) + 's');
+      if (!el.classList.contains('evh')) t += .07;
+    });
+  }
+
+  var MODE = 'c';
+  function renderWel() {
+    var ph = document.querySelector ? document.querySelector('.band .photo') : null, src = ph ? ph.getAttribute('src') : '';
+    var h = '<div class="inner wl"><div class="wl-main">';
+    h += '<div class="wl-top wl-a">' + (src ? '<img class="wl-photo" alt="" src="' + src + '">' : '') + '<div><p class="wl-hi">Merhaba, ben</p><h2 class="wl-h">Berk Yardımoğlu</h2><p class="wl-role">Başvurduğum pozisyon: İş Geliştirme Yöneticisi / Yönetmeni</p></div></div>';
+    h += '<p class="wl-p why wl-a">Kendimi anlatmak yerine, ilanınızdaki maddeleri tek tek yapılan işle karşılaştırabileceğiniz bir çalışma hazırlamayı tercih ettim. Sayfa, ilanın da beklediği yapay zekâ destekli araçlarla hazırlandı; eksik kalan şartlar açıkça yazılı.</p>';
+    h += '<p class="wl-p wl-a">İşletme mezunuyum. Sekiz yıl Renault MAİS’te kurumsal ve filo satışında çalıştım. 2025’ten bu yana süreç geliştirme ve dijitalleşme alanında çalışıyorum; bir üretim firmasında hem açık kaynak ERP sisteminin firmanın ihtiyacına göre özelleştirilmesini hem de üretim süreçlerinin geliştirilmesini proje yöneticisi olarak yürüttüm.</p>';
+    h += '<p class="wl-ctx wl-a"><b>Üretim firması:</b> Solidynamics; TOKİ deprem konutlarına pano üreten 22 çalışanlı firma. Dış danışman olarak tam mesai sahada çalıştım. Referans: genel müdür, iletişim bilgisi talep üzerine.</p>';
+    h += '<div class="wl-cta wl-a"><button type="button" class="btn pri" data-go="' + K[0].id + '">Maddeleri inceleyin →</button><span>' + K.length + ' madde · puanlama isteğe bağlı</span></div></div>';
+    h += '<div class="wl-side wl-a"><h3>İlandaki ' + K.length + ' madde</h3><div class="oz-map"><div class="oz-map-g">';
+    G.forEach(function (g) {
+      h += '<div><h4>' + esc(g.ad) + '</h4>';
+      K.forEach(function (k, j) {
+        if (k.g !== g.id) return;
+        var v = YZ[k.id][0], p = '';
+        for (var n = 1; n <= 3; n++) p += '<i' + (n <= v ? ' class="on"' : '') + '></i>';
+        h += '<button type="button" class="oz-row" data-go="' + k.id + '" title="' + esc(k.t) + '"><span class="n">' + (j + 1) + '</span><span class="l">' + esc(KISA[k.id]) + '</span><span class="pips" aria-hidden="true">' + p + '</span><span class="v">' + v + '</span></button>';
+      });
+      h += '</div>';
+    });
+    return h + '</div><p class="oz-cap">Çubuklar yapay zekânın ön değerlendirmesidir (0–3). Puanı siz verirsiniz.</p></div></div></div>';
+  }
+
+  function renderSide() {
+    var r = calc(), b = '';
+    G.forEach(function (g) {
+      var x = r.gs[g.id], avg = x.n ? x.sum / x.n : 0, o = '';
+      for (var v = 0; v <= 5; v++) o += '<option value="' + v + '"' + (st.w[g.id] === v ? ' selected' : '') + '>' + v + '</option>';
+      b += '<div class="gb"><div><b>' + esc(g.ad) + '</b><span>' + (x.n ? avg.toFixed(1).replace('.', ',') + ' / 3' : x.n + '/' + x.tot) + '</span></div><div class="gb-line"><div class="gb-tr"><div class="gb-fill" style="width:' + (avg / 3 * 100).toFixed(1) + '%"></div></div><label class="gb-w" for="w-' + g.id + '">katsayı <select id="w-' + g.id + '" data-g="' + g.id + '">' + o + '</select></label></div></div>';
+    });
+    document.getElementById('gbar').innerHTML = b;
+    document.getElementById('to-fin').hidden = st.cur === FIN;
+  }
+
+  function all() { renderBand(); renderList(); renderMain(); renderSide(); save(); document.getElementById('app').classList.toggle('wel', st.cur === 'ozet'); }
+  function light() {
+    renderBand(); renderList(); renderSide(); save();
+    var w = document.getElementById('scorewrap'); if (w) w.innerHTML = scoreHtml();
+    var m = document.getElementById('memo'); if (m) m.innerHTML = memoHtml();
+  }
+  function go(id) { st.cur = id; all(); }
+  function nextId() { if (st.cur === 'ozet') return K[0].id; var i = ix(st.cur); return i < K.length - 1 ? K[i + 1].id : FIN; }
+  function nextUnscored() { var i = ix(st.cur); for (var j = i + 1; j < K.length; j++) if (st.puan[K[j].id] == null) return K[j].id; for (j = 0; j < i; j++) if (st.puan[K[j].id] == null) return K[j].id; return FIN; }
+
+  var timer = null;
+  function score(n) {
+    if (st.cur === FIN || st.cur === 'ozet') return;
+    var was = st.puan[st.cur];
+    if (was === n) { delete st.puan[st.cur]; light(); return; }
+    st.puan[st.cur] = n; light();
+    if (was == null) { clearTimeout(timer); var from = st.cur; timer = setTimeout(function () { if (st.cur === from) go(nextUnscored()); }, 450); }
+  }
+
+  document.getElementById('segs').addEventListener('click', function (e) { var b = e.target.closest('.seg'); if (b) go(b.getAttribute('data-id')); });
+  document.getElementById('list').addEventListener('click', function (e) { var b = e.target.closest('.crit, .fin-link, .oz-link'); if (!b) return; go(b.getAttribute('data-id')); if (window.matchMedia('(max-width: 900px)').matches) document.getElementById('main').scrollIntoView({ block: 'start' }); });
+  document.getElementById('to-fin').addEventListener('click', function () { go(FIN); });
+  document.getElementById('gbar').addEventListener('change', function (e) { var g = e.target.getAttribute && e.target.getAttribute('data-g'); if (g) { st.w[g] = +e.target.value; light(); var el = document.getElementById('w-' + g); if (el) el.focus(); } });
+  function copyText(text, srcId, ok) {
+    var out = document.getElementById('status');
+    function fb() { var r = document.createRange(); r.selectNodeContents(document.getElementById(srcId)); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); if (out) out.textContent = 'Seçildi; Ctrl+C ile kopyalayın.'; }
+    try { navigator.clipboard.writeText(text).then(function () { if (out) out.textContent = ok; }, fb); } catch (e) { fb(); }
+  }
+  document.getElementById('main').addEventListener('click', function (e) {
+    var s = e.target.closest('.seg4 button'); if (s) { score(+s.getAttribute('data-p')); return; }
+    var g = e.target.closest('[data-go]'); if (g) { go(g.getAttribute('data-go')); return; }
+    var id = e.target.id;
+    if (id === 'prev') { var i = ix(st.cur); if (i > 0) go(K[i - 1].id); else if (MODE !== 'a') go('ozet'); }
+    if (id === 'next') go(nextId());
+    if (id === 'copy') copyText(memoText(), 'memo', 'Not kopyalandı.');
+    if (id === 'copy-mail') copyText(document.getElementById('mail').textContent, 'mail', 'Adres kopyalandı.');
+    if (id === 'reset') { st.puan = {}; light(); var o = document.getElementById('status'); if (o) o.textContent = 'Puanlar sıfırlandı.'; }
+  });
+  document.getElementById('main').addEventListener('input', function (e) { if (e.target.id === 'notes') { st.notes = e.target.value; save(); } });
+  document.addEventListener('keydown', function (e) {
+    var tg = e.target.tagName; if (tg === 'TEXTAREA' || tg === 'SELECT' || tg === 'INPUT' || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (/^[0-3]$/.test(e.key)) { score(+e.key); e.preventDefault(); }
+    else if (e.key === 'ArrowRight') { go(st.cur === FIN ? FIN : nextId()); e.preventDefault(); }
+    else if (e.key === 'ArrowLeft') { if (st.cur !== 'ozet') { var i = ix(st.cur); if (i > 0) go(K[i - 1].id); else if (MODE !== 'a') go('ozet'); } e.preventDefault(); }
+  });
+
+  st.cur = 'ozet';
+  all();
+})();
+</script>
+
+</html>
