@@ -260,6 +260,8 @@ textarea { width: 100%; height: clamp(46px, 8vh, 80px); resize: none; padding: 6
 .row-e details.calc summary { cursor: pointer; width: fit-content; text-decoration: underline; text-underline-offset: 2px; }
 .row-e details.calc[open] summary { margin-bottom: 2px; }
 @media (max-width: 900px) { .inner.wl { flex-direction: column; align-items: stretch; } }
+/* Alçak pencere (dizüstü): karşılama ekranı kaydırmasız sığsın */
+@media (max-height: 720px) { .wl-photo { width: 76px; height: 76px; } .wl-top { margin-bottom: 10px; } .wl-h { font-size: 26px; } .wl-p { font-size: 15.5px; line-height: 1.42; margin-bottom: 8px; max-width: 72ch; } .wl-p.why { font-size: 15px; padding: 8px 14px; } .wl-ctx { font-size: 13px; margin-bottom: 8px; max-width: 80ch; } .wl-cta { margin-top: 8px; } .wl-cta .btn { padding: 8px 16px; font-size: 15px; } }
 </style>
 
 <header class="band">
