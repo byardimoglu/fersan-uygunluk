@@ -685,7 +685,12 @@ textarea { width: 100%; height: clamp(46px, 8vh, 80px); resize: none; padding: 6
     var w = document.getElementById('scorewrap'); if (w) w.innerHTML = scoreHtml();
     var m = document.getElementById('memo'); if (m) m.innerHTML = memoHtml();
   }
-  function go(id) { st.cur = id; all(); }
+  // Her geçişte yeni ekran baştan görünür: masaüstünde orta sütun en üste alınır, telefonda sayfa madde başlığına kaydırılır.
+  function go(id) {
+    st.cur = id; all();
+    var m = document.getElementById('main'); m.scrollTop = 0;
+    if (window.matchMedia('(max-width: 900px)').matches) m.scrollIntoView({ block: 'start' });
+  }
   function nextId() { if (st.cur === 'ozet') return K[0].id; var i = ix(st.cur); return i < K.length - 1 ? K[i + 1].id : FIN; }
   function nextUnscored() { var i = ix(st.cur); for (var j = i + 1; j < K.length; j++) if (st.puan[K[j].id] == null) return K[j].id; for (j = 0; j < i; j++) if (st.puan[K[j].id] == null) return K[j].id; return FIN; }
 
