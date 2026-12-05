@@ -656,10 +656,9 @@ textarea { width: 100%; height: clamp(46px, 8vh, 80px); resize: none; padding: 6
     var ph = document.querySelector ? document.querySelector('.band .photo') : null, src = ph ? ph.getAttribute('src') : '';
     var h = '<div class="inner wl"><div class="wl-main">';
     h += '<div class="wl-top wl-a">' + (src ? '<img class="wl-photo" alt="" src="' + src + '">' : '') + '<div><p class="wl-hi">Merhaba, ben</p><h2 class="wl-h">Berk Yardımoğlu</h2><p class="wl-role">Başvurduğum pozisyon: İş Geliştirme Yöneticisi / Yönetmeni</p></div></div>';
-    h += '<p class="wl-p why wl-a">İş Geliştirme Yöneticisi ilanına en uygun başvurunun küçük bir iş geliştirme çalışması olacağını düşündüm. Bu sayfada ilanınızdaki maddeleri tek tek yapılan işle karşılaştırabilirsiniz. Sayfa, ilanın da beklediği yapay zekâ destekli araçlarla hazırlandı; eksik kalan şartlar açıkça yazılı.</p>';
-    h += '<p class="wl-p wl-a">İşletme mezunuyum. Sekiz yıl Renault MAİS’te kurumsal ve filo satışında çalıştım. 2025’ten bu yana süreç geliştirme ve dijitalleşme alanında çalışıyorum; bir üretim firmasında hem açık kaynak ERP sisteminin firmanın ihtiyacına göre özelleştirilmesini hem de üretim süreçlerinin geliştirilmesini proje yöneticisi olarak yürüttüm.</p>';
-    h += '<p class="wl-p wl-a">Süreç tasarlamak, otomasyon geliştirmek ve bir işi daha yalın, daha hızlı hale getirmek, mesleki sorumluluğumun ötesinde severek sürdürdüğüm bir ilgi alanıdır. Otomasyon ve yapay zekâ araçlarını iş dışındaki yaşamımda da kullanıyorum.</p>';
-    h += '<p class="wl-ctx wl-a"><b>Üretim firması:</b> Solidynamics; TOKİ deprem konutlarına pano üreten 22 çalışanlı firma. Dış danışman olarak tam mesai sahada çalıştım. Referans: genel müdür, iletişim bilgisi talep üzerine.</p>';
+    h += '<p class="wl-p why wl-a">Başvurumu, ilanınızın beklediği yapay zekâ araçlarıyla bir çalışmaya dönüştürdüm: ilandaki 17 maddenin her birinde yapılan iş ve sonucu var, puanı siz verirsiniz. Eksik kalan şartlar açıkça yazılı.</p>';
+    h += '<p class="wl-p wl-a">İşletme mezunuyum. Sekiz yıl Renault MAİS’te kurumsal ve filo satışında çalıştım. 2025’ten bu yana bir üretim firmasında ERP özelleştirme ve süreç geliştirme projesini proje yöneticisi olarak yürüttüm.</p>';
+    h += '<p class="wl-ctx wl-a"><b>Üretim firması:</b> Solidynamics; TOKİ deprem konutlarına pano üreten 22 çalışanlı firma. Referans: genel müdür, talep üzerine.</p>';
     h += '<div class="wl-cta wl-a"><button type="button" class="btn pri" data-go="' + K[0].id + '">Maddeleri inceleyin →</button><span>' + K.length + ' madde · puanlama isteğe bağlı</span></div></div>';
     h += '<div class="wl-side wl-a"><h3>İlandaki ' + K.length + ' madde</h3><div class="oz-map"><div class="oz-map-g">';
     G.forEach(function (g) {
