@@ -317,7 +317,7 @@ textarea { width: 100%; height: clamp(46px, 8vh, 80px); resize: none; padding: 6
   function icon(k) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[k] + '</svg>'; }
 
   var P = {
-    sol: { t: 'Solidynamics · ERP ve süreç projesi', org: 'TOKİ deprem konutlarına pano üreten 22 çalışanlı firma · dış danışman, tam mesai sahada · Odoo · yapay zekâ destekli geliştirme', when: '06/2025 – 09/2026', ic: 'fab', kanit: 'CV · referans: genel müdür (talep üzerine)' },
+    sol: { t: 'Solidynamics · ERP ve süreç projesi', org: 'TOKİ deprem konutlarına pano üreten firma · dış danışman, tam mesai sahada · Odoo · yapay zekâ destekli geliştirme', when: '06/2025 – 09/2026', ic: 'fab', kanit: 'CV · referans: genel müdür (talep üzerine)' },
     kosgeb: { t: 'KOSGEB İş Geliştirme fizibilitesi', org: 'DeutschGate · kendi girişimim · yapay zekâ araçlarıyla hazırlandı, kararlar bende', when: '10/2026 – 11/2026', ic: 'doc', kanit: 'Fizibilite dokümanı görüşmede gösterilebilir' },
     dg: { t: 'DeutschGate', org: 'Goethe sınavına hazırlık uygulaması · sınav hazırlığında görülen eksik için geliştirildi; fizibilitesi hazırlanıp KOSGEB kuruluna sunuldu · yapay zekâ destekli geliştirme', when: '03/2026 – halen', ic: 'app', kanit: '<a href="https://www.deutschgate.com" target="_blank" rel="noopener">deutschgate.com</a>' },
     nexa: { t: 'Nexa', org: 'Yapay zekâ destekli geliştirdiğim fiyat ve pazar analitiği uygulaması', when: '09/2025 – halen', ic: 'chart', kanit: 'CV, Geliştirdiğim Dijital Çözümler' },
@@ -410,7 +410,7 @@ textarea { width: 100%; height: clamp(46px, 8vh, 80px); resize: none; padding: 6
       ozet: 'Tek seferlik düzeltme değil, sürekliliği olan bir iyileştirme düzeni kurdum: öneri sistemi, yazılı kurallar, tanımlı Ar-Ge süreci.',
       c: [
         { p: 'sol', yap: ['Çalışanların fikrini forma, formu fizibiliteye, fizibiliteyi karar tutanağına bağlayan akışı kurdum.'], sonuc: 'İyileştirme kişiye değil sürece bağlandı; gelen önerilerin tamamı uygulandı.' },
-        { p: 'sol', yap: ['Şirket yönetmeliği, personel el kitabı, prim yönetmeliği ve İSG dokümanlarıyla kurumsallaşmaya destek verdim; yönetmelikler tüm çalışanlara tebliğ edildi.'], sonuc: 'Yönetmelikler 22 çalışanın tamamına tebliğ edildi; her karar yazılı.' },
+        { p: 'sol', yap: ['Şirket yönetmeliği, personel el kitabı, prim yönetmeliği ve İSG dokümanlarıyla kurumsallaşmaya destek verdim; yönetmelikler tüm çalışanlara tebliğ edildi.'], sonuc: 'Yönetmelikler çalışanların tamamına tebliğ edildi; her karar yazılı.' },
         { p: 'sol', yap: ['Kimin hangi kararı vereceğini yazılı hale getiren yetki ve eskalasyon şemasını genel müdürle istişare ederek hazırladım.'], sonuc: 'En alttan en üste her birimin görevi, yetkisi, yetki sınırı ve yetki devri tanımlandı.' },
         { p: 'sol', yap: ['Fikirden seri üretime 9 aşamalı Ar-Ge süreci tasarlandı.'], sonuc: 'Yeni ürün fikri seri üretime kadar 37 formla izlenen tanımlı bir süreçten geçiyor.' }
       ] },
@@ -440,7 +440,7 @@ textarea { width: 100%; height: clamp(46px, 8vh, 80px); resize: none; padding: 6
       ozet: 'İş birimlerinin ihtiyacını IT’nin anlayacağı gereksinime çevirdim; kazancı ve kullanıcıların sisteme katılımını takip ettim.',
       c: [
         { p: 'sol', yap: ['Birimlerin ihtiyacını as-is/to-be ile gereksinime çevirip uygulama ekibine aktardım.'], sonuc: '44 modül, 6 iş alanı.' },
-        { p: 'sol', yap: ['Üretim personelini veri girişine dahil ettik.', 'Ekranları en az veri girişiyle kullanılacak şekilde kurguladık.'], sonuc: 'Üretim personeli dahil 22 çalışanın tamamı sistemi kullanıyor; işler aksamadan.' },
+        { p: 'sol', yap: ['Üretim personelini veri girişine dahil ettik.', 'Ekranları en az veri girişiyle kullanılacak şekilde kurguladık.'], sonuc: 'Üretim personeli dahil çalışanların tamamı sistemi kullanıyor; işler aksamadan.' },
         { p: 'sol', yap: ['Otomasyonların getirisini zaman kazancı olarak hesapladım.'], sonuc: 'İlk yıl 497 saat kazanç: 317 saat veri devri ve yılda 180 saat tekrar eden iş.' }
       ] },
     { id: 's6', g: 's', t: 'Şirketin dijitalleşme ihtiyaçlarını süreç bazlı analiz etmek; otomasyon (RPA) ve yapay zeka fırsatlarını değerlendirmek',
@@ -483,11 +483,11 @@ textarea { width: 100%; height: clamp(46px, 8vh, 80px); resize: none; padding: 6
     o3: [3, 'Pazar, bütçe, nakit akışı ve senaryo içeren fizibilite dış kurul değerlendirmesinden geçmiş; ek olarak fiyat analitiği.'],
     o4: [2, 'Güçlü örnekler var (1 iş gününde yayın, Renault’da 12 kişi arasında sürekli ilk 5); bu bir kişilik özelliği, mülakatta doğrulanmalı.'],
     o5: [3, '2024–2026’da tarihleri örtüşen 6 iş; her birinin somut çıktısı var.'],
-    s1: [3, 'Öneri sistemi (15\'ten fazla önerinin tamamı uygulanmış), 22 çalışana tebliğ edilen yazılı kurallar ve 9 aşamalı Ar-Ge süreci; tek firmada.'],
+    s1: [3, 'Öneri sistemi (15\'ten fazla önerinin tamamı uygulanmış), çalışanların tamamına tebliğ edilen yazılı kurallar ve 9 aşamalı Ar-Ge süreci; tek firmada.'],
     s2: [3, 'Otomasyonlar devreye alınmış; kazanç veritabanı hacimleriyle hesaplanmış (ayda 15 saat, ilk yıl 497 saat); ek dijital ürünler.'],
     s3: [2, 'Fiyat analitiği ve senaryo analizi var; büyük bir şirkette üst yönetime stratejik karar desteği örneği sınırlı.'],
     s4: [3, 'Verimlilik (birim üretim süresinde yaklaşık %40 kısalma, aylık iş 995 → 95 dk), kapasite ve iş gücü senaryosu ve maliyet (yaklaşık %14–17 düşük alım) kanıtlı.'],
-    s5: [2, 'Gereksinim analizi, ölçülmüş getiri ve üretim dahil 22 çalışanın tamamının kullanımı güçlü; kurumsal ölçekte çok birimli IT proje portföyü deneyimi görünmüyor.'],
+    s5: [2, 'Gereksinim analizi, ölçülmüş getiri ve üretim dahil çalışanların tamamının kullanımı güçlü; kurumsal ölçekte çok birimli IT proje portföyü deneyimi görünmüyor.'],
     s6: [3, 'Yapay zekâ araçları ERP özelleştirmesinden ürün geliştirmeye kadar bütün projelerde aktif kullanılmış; kurala bağlı otomasyon ve insan onaylı, veriye göre ayarlanan bir içerik üretim hattı var. RPA aracı (UiPath vb.) deneyimi belirtilmemiş.'],
     s7: [2, 'KPI, iki ayrı yönetim paneli (üretim firması ve kendi ürünü; gelir, gider, kâr/zarar) ve otomatik raporlama var; OGSM kullanılmamış.']
   };
